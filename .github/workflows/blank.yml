@@ -16,7 +16,19 @@ jobs:
       - name: Extract project
         run: unzip -q VelocityBoost_AndroidIDE_Java8.zip -d project
 
-      - name: Set up Java
+      - name: Set up Java for Android SDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android SDK components
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdkmanager" --licenses
+          "$sdkmanager" "platforms;android-29" "build-tools;29.0.2"
+
+      - name: Set up Java for build
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -26,11 +38,6 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '6.1.1'
-
-      - name: Install Android SDK components
-        run: |
-          yes | sdkmanager --licenses
-          sdkmanager "platforms;android-29" "build-tools;29.0.2"
 
       - name: Build APK
         run: gradle assembleDebug
