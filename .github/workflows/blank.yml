@@ -13,22 +13,32 @@ jobs:
       - name: Download project
         uses: actions/checkout@v4
 
+      - name: Extract project
+        run: unzip -q VelocityBoost_AndroidIDE_Java8.zip -d project
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '8'
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: '6.1.1'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK components
+        run: sdkmanager "platforms;android-29" "build-tools;29.0.2"
 
       - name: Build APK
         run: gradle assembleDebug
+        working-directory: project/VelocityBoost_AndroidIDE_Java8
 
       - name: Save APK
         uses: actions/upload-artifact@v4
         with:
           name: VelocityBoost-APK
-          path: '**/build/outputs/apk/debug/*.apk'
+          path: project/VelocityBoost_AndroidIDE_Java8/app/build/outputs/apk/debug/*.apk
